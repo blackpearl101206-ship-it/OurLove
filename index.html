@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="my">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff4f5">
+  <title>ချစ်ခြင်းရဲ့ little world</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: light;
+      --ink: #4e374d;
+      --muted: #8b7489;
+      --pink: #f394ac;
+      --deep-pink: #e76d91;
+      --cream: #fffaf3;
+      --lavender: #eee8ff;
+      --mint: #e3f5e9;
+      --shadow: 0 18px 50px rgba(111, 73, 113, .13);
+      font-family: "DM Sans", "Noto Sans Myanmar", sans-serif;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 9% 12%, rgba(251, 204, 216, .58), transparent 30%),
+        radial-gradient(ellipse at 91% 87%, rgba(218, 210, 255, .55), transparent 32%),
+        #fff8f4;
+    }
+
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #9a7ce0; outline-offset: 4px; }
+
+    .app-shell {
+      position: relative;
+      width: min(100% - 28px, 960px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 22px 0 42px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-mark { color: var(--deep-pink); font-size: 1.2rem; }
+    .tiny-note { opacity: .8; }
+
+    .screen { display: none; animation: screen-in .5s cubic-bezier(.2,.8,.2,1) both; }
+    .screen.active { display: block; }
+    @keyframes screen-in {
+      from { opacity: 0; transform: translateY(13px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(24px, 6vw, 58px);
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 32px;
+      background: rgba(255,255,255,.76);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--deep-pink);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 12px;
+      font-size: clamp(2.4rem, 11vw, 5rem);
+      line-height: 1.12;
+      letter-spacing: -.055em;
+    }
+    h2 { margin-bottom: 10px; font-size: clamp(1.7rem, 7vw, 2.65rem); line-height: 1.3; }
+    h3 { margin-bottom: 8px; }
+    p { line-height: 1.85; }
+    .muted { color: var(--muted); }
+    .center { text-align: center; }
+
+    .opening {
+      display: grid;
+      min-height: min(76vh, 650px);
+      place-items: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(255, 222, 230, .9), transparent 25%),
+        radial-gradient(circle at 85% 80%, rgba(233, 226, 255, .88), transparent 29%),
+        rgba(255,255,255,.76);
+    }
+
+    .login-panel { width: min(100%, 620px); margin: 0 auto; }
+    .login-form { width: min(100%, 390px); margin: 25px auto 0; }
+    .login-label { display: block; margin-bottom: 9px; font-weight: 800; }
+    .login-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 18px;
+      border: 2px solid #f5c5d1;
+      border-radius: 16px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+      font-size: 1.2rem;
+      letter-spacing: .3em;
+      text-align: center;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .login-input:focus { border-color: var(--deep-pink); box-shadow: 0 0 0 4px rgba(231,109,145,.13); }
+    .login-error { min-height: 29px; margin: 10px 0 14px; color: #c64f73; font-weight: 700; }
+    .login-error:empty { min-height: 0; margin: 0 0 14px; }
+
+    .opening-inner { position: relative; z-index: 1; width: min(100%, 620px); }
+    .hero-heart {
+      display: grid;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 20px;
+      place-items: center;
+      border-radius: 30px;
+      background: #ffe3eb;
+      box-shadow: 0 12px 30px rgba(231,109,145,.18);
+      font-size: 3rem;
+      animation: heartbeat 1.7s ease-in-out infinite;
+    }
+    @keyframes heartbeat { 50% { transform: scale(1.09) rotate(-4deg); } }
+    .opening h1 { font-size: clamp(2.9rem, 12vw, 5.3rem); }
+    .opening-copy { margin-bottom: 26px; color: var(--muted); }
+    .button-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 13px; }
+    .btn {
+      display: inline-flex;
+      min-height: 50px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 23px;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, opacity .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(1px) scale(.98); }
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, #f398b0, #e87599);
+      box-shadow: 0 9px 22px rgba(231,109,145,.3);
+    }
+    .btn-soft { color: var(--ink); background: #f3edfa; }
+    .btn-quiet { color: var(--muted); background: #f8f3f5; }
+    .yes-button { transform: scale(var(--yes-scale, 1)); transform-origin: center; }
+    .yes-button:hover { transform: scale(var(--yes-scale, 1)) translateY(-2px); }
+    .no-button { transition: transform .25s ease, opacity .25s ease; }
+    .no-button.vanishing { opacity: 0; transform: translateX(90px) rotate(12deg) scale(.5); pointer-events: none; }
+    .counter-note { min-height: 22px; margin: 21px 0 0; color: var(--muted); font-size: .83rem; }
+
+    .hub-head { margin: 10px 0 24px; text-align: center; }
+    .hub-head h1 { font-size: clamp(2rem, 8vw, 3.5rem); }
+    .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .hub-card {
+      position: relative;
+      min-height: 205px;
+      padding: 22px 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.9);
+      border-radius: 25px;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(111,73,113,.09);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .hub-card:hover { transform: translateY(-7px) rotate(-1deg); box-shadow: var(--shadow); }
+    .hub-card:nth-child(1) { background: linear-gradient(145deg, #ffedf1, #fff8f2); }
+    .hub-card:nth-child(2) { background: linear-gradient(145deg, #f0ebff, #fff8fc); }
+    .hub-card:nth-child(3) { background: linear-gradient(145deg, #e6f5eb, #fff8f2); }
+    .hub-icon { display: block; margin-bottom: 18px; font-size: 2.6rem; }
+    .hub-card strong { display: block; margin-bottom: 6px; font-size: 1.2rem; }
+    .hub-card span:last-child { color: var(--muted); font-size: .85rem; line-height: 1.5; }
+    .card-sparkle { position: absolute; top: 14px; right: 16px; color: #e79ab3; }
+    .section-heading { margin: 8px 0 24px; text-align: center; }
+    .memory-groups { display: grid; gap: 20px; }
+    .memory-set {
+      padding: 17px;
+      border: 1px solid rgba(255,255,255,.92);
+      border-radius: 24px;
+      background: rgba(255,255,255,.66);
+      box-shadow: 0 10px 26px rgba(111,73,113,.08);
+    }
+    .set-label { margin: 0 0 12px; color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .08em; }
+    .photo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .photo-card {
+      position: relative;
+      min-height: 145px;
+      overflow: hidden;
+      border-radius: 17px;
+      background: linear-gradient(145deg, #ffe2eb, #eee8ff 55%, #e3f5e9);
+      box-shadow: 0 7px 17px rgba(84,58,87,.12);
+      animation: photo-drift 5s ease-in-out infinite;
+    }
+    .photo-card:nth-child(2) { animation-delay: -1.7s; }
+    .photo-card:nth-child(3) { animation-delay: -3.2s; }
+    .photo-card:nth-child(3n + 2) { transform: rotate(1deg); }
+    .photo-card:nth-child(3n + 1) { transform: rotate(-1deg); }
+    @keyframes photo-drift {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -5px; }
+    }
+    .photo-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(126,84,118,.72);
+      font-size: 2rem;
+    }
+    .photo-placeholder small { position: absolute; right: 9px; bottom: 8px; font-size: .66rem; font-weight: 700; }
+    .photo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .5s ease; }
+    .photo-card:hover img { transform: scale(1.1) rotate(1deg); filter: saturate(1.12); }
+    .photo-card img[hidden] { display: none; }
+    .bottom-action { margin-top: 24px; text-align: center; }
+
+    .letter-wrap { display: grid; min-height: 66vh; place-items: center; perspective: 900px; }
+    .letter {
+      position: relative;
+      width: min(100%, 650px);
+      padding: clamp(26px, 7vw, 55px);
+      border: 2px solid #f3b1c2;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(255,224,233,.7), transparent 30%),
+        repeating-linear-gradient(0deg, transparent 0 34px, rgba(228,191,207,.15) 35px 36px),
+        #fffdf9;
+      box-shadow: 0 20px 55px rgba(111,73,113,.16), inset 0 0 0 7px rgba(255,233,238,.5);
+      animation: letter-zoom .85s cubic-bezier(.16,.75,.22,1) both;
+    }
+    .letter::before, .letter::after { position: absolute; color: #e883a0; font-size: 1.45rem; }
+    .letter::before { content: "♡  ♡  ♡"; top: 12px; left: 18px; }
+    .letter::after { content: "♡  ♡  ♡"; right: 18px; bottom: 11px; }
+    @keyframes letter-zoom {
+      from { opacity: 0; transform: scale(1.28) translateY(12px); filter: blur(4px); }
+      to { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    .letter h2 { margin: 20px 0 18px; color: #cb6384; }
+    .letter p { margin-bottom: 14px; }
+    .letter-sign { margin-top: 22px; color: #cb6384; font-weight: 800; text-align: right; }
+
+    .loading-card, .story-card, .game-card, .ending-card { min-height: 380px; }
+    .loading-card { display: grid; place-items: center; text-align: center; }
+    .loader-heart { margin: 0 auto 18px; font-size: 3.6rem; animation: heartbeat .8s ease-in-out infinite; }
+    .count-number { display: block; color: var(--deep-pink); font-size: clamp(4rem, 18vw, 7rem); font-weight: 800; line-height: 1; }
+    .story-card { display: grid; align-content: center; }
+    .story-emojis { margin: 16px 0; font-size: clamp(2.6rem, 11vw, 4.5rem); text-align: center; }
+    .story-box { padding: 18px 20px; border-radius: 20px; background: #fff4f6; }
+    .story-box p:last-child { margin-bottom: 0; }
+    .game-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .hp-label { font-weight: 800; }
+    .hp-track { height: 15px; margin-top: 7px; overflow: hidden; border-radius: 99px; background: #f2e7ed; }
+    .hp-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f398b0, #ffca7c); transition: width .3s ease; }
+    .arena {
+      position: relative;
+      min-height: 240px;
+      margin: 18px 0;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.95);
+      border-radius: 24px;
+      background: linear-gradient(#d9efff 0 67%, #ccebcf 67% 100%);
+    }
+    .cloud { position: absolute; top: 25px; left: 12%; color: rgba(255,255,255,.9); font-size: 2.8rem; animation: cloud-float 8s linear infinite; }
+    @keyframes cloud-float { from { transform: translateX(-20px); } to { transform: translateX(45px); } }
+    .character { position: absolute; z-index: 2; bottom: 27px; display: grid; justify-items: center; transition: left .5s ease, right .5s ease, transform .3s ease; }
+    .character-emoji { font-size: clamp(2.7rem, 12vw, 4.5rem); filter: drop-shadow(0 7px 3px rgba(87,92,102,.14)); }
+    .character-name { padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.78); font-size: .68rem; font-weight: 800; }
+    .princess { left: 7%; }
+    .prince { left: 42%; bottom: 24px; }
+    .dragon { right: 7%; }
+    .arena.attacking .princess { animation: broom-swing .42s ease-in-out; }
+    .arena.attacking .dragon { animation: dragon-hit .38s ease-in-out; }
+    .broom-effect { position: absolute; z-index: 4; left: 24%; bottom: 102px; opacity: 0; font-size: 2rem; pointer-events: none; }
+    .arena.attacking .broom-effect { animation: broom-swoosh .42s ease-out; }
+    @keyframes broom-swing { 50% { transform: translate(32px,-8px) rotate(18deg); } }
+    @keyframes dragon-hit { 25% { transform: translateX(12px) rotate(9deg); } 75% { transform: translateX(-8px) rotate(-5deg); } }
+    @keyframes broom-swoosh { 20% { opacity: 1; transform: translate(16px,-8px) rotate(-26deg); } 100% { opacity: 0; transform: translate(95px,-32px) rotate(35deg); } }
+    .attack-row { text-align: center; }
+    .attack-button { min-width: 190px; }
+    .attack-button:disabled { opacity: .55; cursor: default; }
+
+    .ending-card { display: grid; align-content: center; text-align: center; }
+    .ending-arena { position: relative; display: grid; min-height: 230px; place-items: center; margin: 12px 0 20px; overflow: hidden; border-radius: 24px; background: linear-gradient(#e4efff 0 65%, #d7efda 65%); }
+    .rescue-pair { display: flex; align-items: end; gap: 4px; font-size: clamp(3rem, 14vw, 5rem); }
+    .rescue-pair.running { animation: rescue-run 1.15s cubic-bezier(.2,.7,.25,1) both; }
+    .rescue-pair.hugging { animation: hug .75s ease-in-out infinite alternate; }
+    @keyframes rescue-run { from { opacity: .4; transform: translateX(-48vw); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes hug { to { transform: scale(1.1) rotate(-4deg); } }
+    .horse-ride { position: absolute; left: -45%; bottom: 20px; display: flex; align-items: end; gap: 0; font-size: clamp(2.8rem, 13vw, 4.8rem); white-space: nowrap; }
+    .horse-ride .riders { margin-left: -10px; font-size: .8em; }
+    .horse-ride.riding { animation: horse-run 3.2s ease-in-out forwards; }
+    @keyframes horse-run { 15% { left: 22%; transform: translateY(-8px); } 30% { transform: translateY(0); } 48% { transform: translateY(-10px); } 65% { transform: translateY(0); } 100% { left: 120%; transform: translateY(-5px); } }
+    .ending-arena.riding-stage .rescue-pair { opacity: 0; }
+
+    .screen-actions { margin-top: 20px; text-align: center; }
+    .floaty { position: fixed; z-index: -1; color: rgba(231,109,145,.22); pointer-events: none; animation: float-up 10s linear infinite; }
+    .floaty.one { left: 6%; bottom: -30px; font-size: 1.3rem; }
+    .floaty.two { right: 9%; bottom: -40px; font-size: 1.8rem; animation-delay: -5s; }
+    @keyframes float-up { to { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        width: min(100% - 20px, 540px);
+        padding: max(14px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom));
+      }
+      .topline { flex-wrap: wrap; margin-bottom: 12px; }
+      .tiny-note { font-size: .7rem; }
+      .panel { padding: 22px 16px; border-radius: 24px; }
+      .opening { min-height: min(75dvh, 650px); }
+      .opening h1 { font-size: clamp(2.3rem, 10.5vw, 3.2rem); }
+      .login-form .btn { width: 100%; }
+      .hub-grid { grid-template-columns: 1fr; gap: 11px; }
+      .hub-card { display: grid; min-height: 94px; grid-template-columns: 54px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 13px; padding: 15px 17px; }
+      .hub-icon { grid-row: 1 / 3; margin: 0; font-size: 2.15rem; }
+      .hub-card strong { align-self: end; margin: 0; }
+      .hub-card span:last-child { align-self: start; }
+      .card-sparkle { top: 10px; right: 12px; }
+      .photo-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .photo-card { min-height: 120px; border-radius: 13px; }
+      .memory-set { padding: 11px; border-radius: 19px; }
+      .game-top { align-items: flex-start; flex-wrap: wrap; }
+      .arena { min-height: 215px; }
+      .character { bottom: 23px; }
+      .ending-arena { min-height: 200px; }
+    }
+    @media (max-width: 360px) {
+      .app-shell { width: min(100% - 16px, 540px); }
+      .topline { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .panel { padding: 20px 14px; }
+      .character-emoji { font-size: 2.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="floaty one" aria-hidden="true">♡</div>
+  <div class="floaty two" aria-hidden="true">✦</div>
+  <main class="app-shell">
+    <header class="topline">
+      <div class="brand"><span class="brand-mark">♥</span><span>our little love story</span></div>
+      <span class="tiny-note">made with a little bit of magic ✨</span>
+    </header>
+
+    <section class="screen active" id="login-screen" aria-labelledby="login-title">
+      <div class="panel opening center login-panel">
+        <div class="opening-inner">
+          <div class="hero-heart" aria-hidden="true">💌</div>
+          <p class="eyebrow">a little secret between us</p>
+          <h1 id="login-title">ကိုယ်တို့ရဲ့ အချစ်ကမ္ဘာလေး 💗</h1>
+          <p class="opening-copy">အမှတ်တရနေ့လေးကို ထည့်ပြီး ကိုယ်တို့ရဲ့ ကမ္ဘာလေးထဲ ဝင်ခဲ့ပါနော်…</p>
+          <form class="login-form" id="login-form">
+            <label class="login-label" for="anniversary-password">ကိုယ်တို့ရဲ့ anniversary date လေး</label>
+            <input class="login-input" id="anniversary-password" name="password" type="password" inputmode="numeric" enterkeyhint="go" maxlength="7" autocomplete="off" aria-describedby="login-error" required>
+            <p class="login-error" id="login-error" aria-live="polite"></p>
+            <button class="btn btn-primary" type="submit">ဝင်ကြည့်မယ် ♡</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="opening-screen" aria-labelledby="opening-title">
+      <div class="panel opening">
+        <div class="opening-inner">
+          <div class="hero-heart" aria-hidden="true">💌</div>
+          <p class="eyebrow">a tiny question for you</p>
+          <h1 id="opening-title">Do you love me?</h1>
+          <p class="opening-copy">အဖြေကတော့ ကိုယ်သိပြီးသားလို့ ထင်ပါတယ်နော်… 🥺</p>
+          <div class="button-row">
+            <button class="btn btn-primary yes-button" id="love-yes" type="button" style="--yes-scale:1">Yes! 💗</button>
+            <button class="btn btn-soft no-button" id="love-no" type="button">No 🙈</button>
+          </div>
+          <p class="counter-note" id="opening-note" aria-live="polite">စိတ်ကြိုက်ဖြေပါနော် ✨</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="hub-screen" aria-labelledby="hub-title">
+      <div class="hub-head">
+        <p class="eyebrow">welcome to my heart</p>
+        <h1 id="hub-title">ကိုယ်တို့ရဲ့ အမှတ်တရလေးတွေ 💞</h1>
+        <p class="muted">ဘယ်တစ်ခုကို အရင်ဖွင့်ကြည့်မလဲ?</p>
+      </div>
+      <div class="hub-grid">
+        <button class="hub-card" type="button" data-open="memory-screen">
+          <span class="card-sparkle">✦</span><span class="hub-icon" aria-hidden="true">📸</span>
+          <strong>Memory</strong><span>အမှတ်တရ ပုံရိပ်လေးတွေ</span>
+        </button>
+        <button class="hub-card" type="button" data-open="letter-screen">
+          <span class="card-sparkle">♡</span><span class="hub-icon" aria-hidden="true">💌</span>
+          <strong>Letter</strong><span>ကိုယ်ပြောချင်တဲ့ စကားလေးတွေ</span>
+        </button>
+        <button class="hub-card" type="button" data-open="game-loading-screen">
+          <span class="card-sparkle">✧</span><span class="hub-icon" aria-hidden="true">🕹️</span>
+          <strong>Game</strong><span>မင်းသားလေးကို ကူညီရအောင်</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="screen" id="memory-screen" aria-labelledby="memory-title">
+      <div class="section-heading">
+        <p class="eyebrow">little moments, big feelings</p>
+        <h2 id="memory-title">ကိုယ်တို့ရဲ့ အမှတ်တရလေးတွေ 📷</h2>
+      </div>
+      <div class="memory-groups" id="memory-groups"></div>
+      <div class="bottom-action"><button class="btn btn-primary" type="button" data-open="hub-screen">ဆက်ကြည့်မည် <span aria-hidden="true">→</span></button></div>
+    </section>
+
+    <section class="screen" id="letter-screen" aria-labelledby="letter-title">
+      <div class="letter-wrap">
+        <article class="letter">
+          <p class="eyebrow">sealed with all my love</p>
+          <h2 id="letter-title">ကိုကို့ကလေးလေးရေ… 💗</h2>
+          <p>ကိုကို့ကလေးလေးနဲ့တွေ့ရတာကကိုကို့အတွက်ကံကောင်းခြင်းတစ်ခုပါပဲဗျ။ကိုကို့ကလေးလေး အနားမှာရှိရင်
+ကိုကို့အတွက် သာမန်နေ့ရက်တွေတောင် ကဗျာဆန်ကုန်တယ်။အချစ်ရဆုံးလေးမို့ ခနခနသ၀န်တိုပီး ပွစိပွစိလုပ်တာလေးကို သည်းခံပေးပါနော် ကိုကို့ကလေးလေး။</p>
+<p>ကိုကို့ဘ၀ရဲ့ အဖိုးတန်လေးမို့ အရမ်းလဲ မြတ်နိုးရမယ် အရမ်းလဲ တန်ဖိုးထားရတယ်ဗျ။</p>
+          <p>ရှေ့ဆက်ပီးလဲ ချစ်သွားကြမယ်နော် ကိုကို့အမျိုးသမီးလေး။တစ်ရက်ပီးတစ်ရက် ပိုပိုပီးချစ်မိလာတယ် ကိုကို့ကလေးလေးကို။သားသားမီးမီးလေးတွေ ရပီး အသက်တွေကြီးလာတဲ့အထိ တူတူလက်တွဲမဖြုတ်ကြေးနော်။</p>
+          <p>ဒီနေ့ ကိုကိုဒီစာလေးနဲ့ ကိုကို့ကလေးလေးအပေါ် အချစ်တွေ ထပ်ပီး ၀န်ခံပါရစေနော် ကိုကို့ချစ်ဇနီးလေး</p>
+          <p class="letter-sign">အရမ်းလွမ်းနေပီ ကိုကို<br>သဲသဲရဲ့ အချစ်ကလေး ♡</p>
+        </article>
+      </div>
+      <div class="bottom-action"><button class="btn btn-primary" type="button" data-open="hub-screen">ချစ်တယ် 💕</button></div>
+    </section>
+
+    <section class="screen" id="game-loading-screen" aria-labelledby="loading-title">
+      <div class="panel loading-card center">
+        <div><div class="loader-heart" aria-hidden="true">💖</div><p class="eyebrow">preparing your little adventure</p><h2 id="loading-title">အချစ်ဂိမ်းလေး စတော့မယ်…</h2><span class="count-number" id="countdown">3</span><p class="muted">ခဏလေး စောင့်ပေးနော်</p></div>
+      </div>
+    </section>
+
+    <section class="screen" id="game-story-screen" aria-labelledby="story-title">
+      <div class="panel story-card">
+        <p class="eyebrow">once upon a love story</p>
+        <h2 id="story-title">ကယ်တင်ရေး မစ်ရှင်! 🏰</h2>
+        <div class="story-emojis" aria-hidden="true">🐉　👑　🧹</div>
+        <div class="story-box">
+          <p>နဂါးကြီးက မင်းသားလေးကို ဖမ်းပြီး စားဖို့ခေါ်သွားတယ်။ မင်းသမီးလေးက တံမြတ်စည်းလေးကိုင်ပြီး မင်းသားလေးကို ကယ်တင်ဖို့ ထွက်လာပြီ။ အချစ်လေး ကူညီပေးမလား? 💪</p>
+          <p><strong>ကစားနည်း:</strong> “သူတောင်းစား” ခလုတ်ကို နှိပ်ပြီး နဂါးကြီးကို တံမြတ်စည်းနဲ့ ရိုက်ပါ။ တစ်ချက်နှိပ်တိုင်း HP ၁၀ လျော့မယ်။ HP သုညရောက်ရင် အနိုင်ရပြီ! ✨</p>
+        </div>
+        <div class="screen-actions"><button class="btn btn-primary" id="start-game" type="button">ကစားမယ်! 🎮</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="game-screen" aria-labelledby="game-title">
+      <div class="panel game-card">
+        <div class="game-top">
+          <div><p class="eyebrow">rescue mission</p><h2 id="game-title">နဂါးကြီးကို အနိုင်ယူမယ်!</h2></div>
+          <span class="muted">level 1 · 💕</span>
+        </div>
+        <div class="hp-label">🐉 Dragon HP <span id="hp-value">500</span> / 500
+          <div class="hp-track" role="progressbar" aria-label="Dragon HP" aria-valuemin="0" aria-valuemax="500" aria-valuenow="500"><div class="hp-fill" id="hp-fill"></div></div>
+        </div>
+        <div class="arena" id="arena" aria-label="Princess and dragon game arena">
+          <span class="cloud" aria-hidden="true">☁️</span>
+          <div class="character princess" id="game-princess"><span class="character-emoji" aria-hidden="true">👸🏻</span><span class="character-name">မင်းသမီး + 🧹</span></div>
+          <div class="character prince"><span class="character-emoji" aria-hidden="true">🤴🏻</span><span class="character-name">မင်းသား</span></div>
+          <div class="character dragon"><span class="character-emoji" aria-hidden="true">🐉</span><span class="character-name">နဂါးကြီး</span></div>
+          <span class="broom-effect" aria-hidden="true">🧹</span>
+        </div>
+        <div class="attack-row"><button class="btn btn-primary attack-button" id="attack-button" type="button">သူတောင်းစား 🧹</button><p class="counter-note" id="game-note" aria-live="polite">တစ်ချက်နှိပ်ပြီး ကယ်တင်လိုက်ပါ!</p></div>
+      </div>
+    </section>
+
+    <section class="screen" id="game-ending-screen" aria-labelledby="ending-title">
+      <div class="panel ending-card">
+        <p class="eyebrow">and they lived happily ever after</p>
+        <h2 id="ending-title">နဂါးကြီးကို အနိုင်ယူပြီ! 🏆</h2>
+        <p class="muted" id="ending-caption">မင်းသမီးလေးက မင်းသားလေးဆီ ပြေးသွားနေပြီ…</p>
+        <div class="ending-arena" id="ending-arena">
+          <div class="rescue-pair hugging" id="rescue-pair" aria-label="Princess hugs prince"><span>👸🏻</span><span>🤴🏻</span><span>💞</span></div>
+          <div class="horse-ride" id="horse-ride" aria-label="Princess rides a horse with the prince"><span>🐎</span><span class="riders">👸🏻🤴🏻</span></div>
+        </div>
+        <div id="ride-invite" hidden><h2>ကိုကိုးးရေ့ မြင်းစီးမယ် 🐎</h2><button class="btn btn-primary" type="button" data-open="hub-screen">စီးမယ် 💕</button></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Photos are displayed in three sets of three.
+    const MEMORY_PHOTOS = [
+      "./assets/photo1.jpg", "./assets/photo2.jpg", "./assets/photo3.jpg",
+      "./assets/photo4.jpg", "./assets/photo5.jpg", "./assets/photo6.jpg",
+      "./assets/photo7.jpg", "./assets/photo8.jpg", "./assets/photo9.jpg"
+    ];
+    const screens = Array.from(document.querySelectorAll(".screen"));
+    let noClicks = 0;
+    let dragonHp = 500;
+    let countdownTimer;
+    let endingTimers = [];
+
+    function showScreen(id) {
+      document.activeElement.blur();
+      screens.forEach((screen) => {
+        const active = screen.id === id;
+        screen.classList.toggle("active", active);
+        screen.setAttribute("aria-hidden", String(!active));
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function buildMemoryGallery() {
+      const gallery = document.getElementById("memory-groups");
+      for (let group = 0; group < 3; group += 1) {
+        const set = document.createElement("article");
+        set.className = "memory-set";
+        const label = document.createElement("p");
+        label.className = "set-label";
+        label.textContent = `MEMORY SET ${String(group + 1).padStart(2, "0")} · ${group * 3 + 1}—${group * 3 + 3}`;
+        const row = document.createElement("div");
+        row.className = "photo-row";
+        for (let index = group * 3; index < group * 3 + 3; index += 1) {
+          const card = document.createElement("div");
+          card.className = "photo-card";
+          const placeholder = document.createElement("div");
+          placeholder.className = "photo-placeholder";
+          placeholder.setAttribute("aria-hidden", "true");
+          placeholder.innerHTML = `<span>♡</span><small>photo ${index + 1}</small>`;
+          const image = document.createElement("img");
+          image.src = MEMORY_PHOTOS[index];
+          image.alt = `Memory photo ${index + 1}`;
+          image.loading = "lazy";
+          image.addEventListener("error", () => { image.hidden = true; });
+          image.addEventListener("load", () => { image.hidden = false; });
+          card.append(placeholder, image);
+          row.append(card);
+        }
+        set.append(label, row);
+        gallery.append(set);
+      }
+    }
+
+    function startGameCountdown() {
+      let remaining = 3;
+      const counter = document.getElementById("countdown");
+      counter.textContent = String(remaining);
+      showScreen("game-loading-screen");
+      window.clearInterval(countdownTimer);
+      countdownTimer = window.setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          counter.textContent = String(remaining);
+          return;
+        }
+        window.clearInterval(countdownTimer);
+        showScreen("game-story-screen");
+      }, 1000);
+    }
+
+    function startGame() {
+      dragonHp = 500;
+      document.getElementById("hp-value").textContent = String(dragonHp);
+      document.getElementById("hp-fill").style.width = "100%";
+      document.querySelector(".hp-track").setAttribute("aria-valuenow", "500");
+      document.getElementById("attack-button").disabled = false;
+      document.getElementById("game-note").textContent = "တစ်ချက်နှိပ်ပြီး ကယ်တင်လိုက်ပါ!";
+      showScreen("game-screen");
+    }
+
+    function playAttack() {
+      if (dragonHp <= 0) return;
+      dragonHp = Math.max(0, dragonHp - 10);
+      document.getElementById("hp-value").textContent = String(dragonHp);
+      document.getElementById("hp-fill").style.width = `${dragonHp / 5}%`;
+      document.querySelector(".hp-track").setAttribute("aria-valuenow", String(dragonHp));
+      const arena = document.getElementById("arena");
+      arena.classList.remove("attacking");
+      void arena.offsetWidth;
+      arena.classList.add("attacking");
+      window.setTimeout(() => arena.classList.remove("attacking"), 450);
+      document.getElementById("game-note").textContent = dragonHp === 0
+        ? "အနိုင်ရပြီ! မင်းသားလေးကို ကယ်တင်လိုက်ပါပြီ 💖"
+        : `တံမြတ်စည်းနဲ့ ထိသွားပြီ! နဂါး HP ${dragonHp} ကျန်တယ်`;
+      if (dragonHp === 0) {
+        document.getElementById("attack-button").disabled = true;
+        beginEnding();
+      }
+    }
+
+    function beginEnding() {
+      endingTimers.forEach(window.clearTimeout);
+      endingTimers = [];
+      document.getElementById("ending-caption").textContent = "မင်းသမီးလေးက မင်းသားလေးဆီ ပြေးသွားနေပြီ…";
+      document.getElementById("ending-arena").classList.remove("riding-stage");
+      document.getElementById("rescue-pair").classList.add("hugging");
+      document.getElementById("ride-invite").hidden = true;
+      const horse = document.getElementById("horse-ride");
+      horse.classList.remove("riding");
+      showScreen("game-ending-screen");
+      endingTimers.push(window.setTimeout(() => {
+        document.getElementById("ending-caption").textContent = "အရင်ဆုံး တင်းတင်းလေး ဖက်လိုက်ကြတယ်… ပြီးတော့ မြင်းလေးနဲ့ အိမ်ပြန်ကြမယ်! 🐎";
+        document.getElementById("ending-arena").classList.add("riding-stage");
+        horse.classList.add("riding");
+      }, 1900));
+      endingTimers.push(window.setTimeout(() => {
+        document.getElementById("ride-invite").hidden = false;
+      }, 5100));
+    }
+
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-open]");
+      if (target) {
+        if (target.dataset.open === "game-loading-screen") startGameCountdown();
+        else showScreen(target.dataset.open);
+      }
+    });
+
+    document.getElementById("love-yes").addEventListener("click", () => showScreen("hub-screen"));
+    document.getElementById("login-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const password = document.getElementById("anniversary-password");
+      const error = document.getElementById("login-error");
+      if (password.value !== "2082025") {
+        error.textContent = "သေချာလေး စဉ်းစားပါဗျ ချစ်ချစ်လေး";
+        password.select();
+        return;
+      }
+      error.textContent = "";
+      password.value = "";
+      showScreen("opening-screen");
+    });
+    document.getElementById("love-no").addEventListener("click", (event) => {
+      noClicks += 1;
+      const yesButton = document.getElementById("love-yes");
+      yesButton.style.setProperty("--yes-scale", String(Math.min(1 + noClicks * 0.16, 2.6)));
+      document.getElementById("opening-note").textContent = noClicks >= 10
+        ? "အခုတော့ Yes လေးပဲ ရွေးလို့ရတော့မယ်နော် 😘"
+        : "Yes လေးက ပိုကြီးလာပေါ့ပဲ 😋";
+      if (noClicks >= 10) {
+        const noButton = event.currentTarget;
+        noButton.classList.add("vanishing");
+        window.setTimeout(() => { noButton.hidden = true; }, 260);
+      }
+    });
+
+    document.getElementById("start-game").addEventListener("click", startGame);
+    document.getElementById("attack-button").addEventListener("click", playAttack);
+    buildMemoryGallery();
+  </script>
+</body>
+</html>
