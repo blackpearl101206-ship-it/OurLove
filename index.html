@@ -39,6 +39,7 @@
 
     button { font: inherit; }
     button:focus-visible { outline: 3px solid #9a7ce0; outline-offset: 4px; }
+    img { max-width: 100%; object-fit: contain; }
 
     .app-shell {
       position: relative;
@@ -221,7 +222,8 @@
     .photo-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
     .photo-card {
       position: relative;
-      min-height: 145px;
+      min-height: 160px;
+      aspect-ratio: 4 / 3;
       overflow: hidden;
       border-radius: 17px;
       background: linear-gradient(145deg, #ffe2eb, #eee8ff 55%, #e3f5e9);
@@ -245,8 +247,8 @@
       font-size: 2rem;
     }
     .photo-placeholder small { position: absolute; right: 9px; bottom: 8px; font-size: .66rem; font-weight: 700; }
-    .photo-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .5s ease; }
-    .photo-card:hover img { transform: scale(1.1) rotate(1deg); filter: saturate(1.12); }
+    .photo-card img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); transition: filter .5s ease; }
+    .photo-card:hover img { filter: saturate(1.12); }
     .photo-card img[hidden] { display: none; }
     .bottom-action { margin-top: 24px; text-align: center; }
 
